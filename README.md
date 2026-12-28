@@ -113,7 +113,7 @@ make build
 ./build/braille3d examples/health-center.b3d
 ```
 
-El programa recibe como argumento el archivo `.b3d` y muestra sus tokens. Los detalles están en [`docs/lexer.md`](docs/lexer.md).
+El programa recibe como argumento el archivo `.b3d` y muestra sus tokens y su árbol de análisis. Los detalles están en [`docs/lexer.md`](docs/lexer.md) y [`docs/parser.md`](docs/parser.md).
 
 ## Estructura del proyecto
 
@@ -139,7 +139,7 @@ El programa recibe como argumento el archivo `.b3d` y muestra sus tokens. Los de
 | `make lint` | compila cada archivo con las advertencias como errores, sin generar archivos de salida |
 | `make format` | da formato a cada archivo C++ en el sitio (requiere `clang-format`) |
 | `make format-check` | comprueba el formato sin modificar archivos (requiere `clang-format`) |
-| `make test` | compila y ejecuta cada `test/*.test.cpp` |
+| `make test` | compila el intérprete, y compila y ejecuta cada `test/*.test.cpp` |
 | `make check-deps` | comprueba el compilador y DeSiGNAR |
 | `make clean` | elimina `build/` |
 

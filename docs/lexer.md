@@ -122,13 +122,23 @@ La construcción de los autómatas finitos para el reconocimiento de patrones se
 
 En la implementación del programa principal (`src/main.cpp`), para mostrar el funcionamiento del Lexer:
 
-1. **Carga del archivo fuente (`.b3d`):** El programa recibe la ruta del archivo como argumento por consola (utiliza por defecto `examples/health-center.b3d` si no se especifica uno) y lee su contenido completo mediante `std::stringstream`.
+1. **Carga del archivo fuente (`.b3d`):** El programa recibe la ruta del archivo como argumento por consola (utiliza por defecto `examples/health-center.b3d` si no se especifica uno) y lee su contenido completo mediante `std::stringstream`. La ruta debe ser un archivo regular: un archivo que no existe, que no se puede abrir o un directorio es un error.
 
 2. **Inicialización automática del Lexer:** Se instancia el objeto `const Braille3D::LexerB3D lexer;`, el cual ejecuta automáticamente `setup_rules()` en su constructor para cargar todas las reglas y prioridades léxicas.
 
 3. **Generación e impresión del flujo de tokens:** Se invoca `lexer.tokenize(code)` para escanear el contenido aplicando *Maximal Munch* y filtrando `WS` y `COMMENT`. Luego se recorre el `Designar::DynArray<Designar::Token>` resultante para mostrar en consola el índice, el nombre del `TOKEN` y el `LEXEMA` de cada unidad encontrada.
 
-4. **Validación y notificación léxica:** Mediante un bloque `try-catch`, el programa evalúa el escaneo. Si no se detectan anomalías, se notifica que el archivo no posee errores léxicos y que el flujo es válido para el Parser; de lo contrario, captura y reporta el error léxico o de lectura de archivo.
+4. **Resultado del análisis léxico:** si no hay errores, se imprime `[OK] No lexical errors.`.
+
+5. **Análisis sintáctico:** los mismos tokens pasan a `Braille3D::ParserB3D`, y el programa imprime el árbol de análisis seguido de `[OK] No syntax errors.` (ver [`parser.md`](parser.md)).
+
+6. **Errores:** la salida normal va a `stdout`. Ante el primer error, el programa escribe una sola línea en `stderr` y termina con código 1; sin errores termina con código 0.
+
+| Fallo | Línea en `stderr` |
+| :---- | :---------------- |
+| Error léxico | `[Lexical error] line 1, column 7: unrecognized character or malformed token` |
+| Error sintáctico | `[Syntax error] line 1, column 18: unexpected ';' (expected 'UNIT_MM')` |
+| Cualquier otro, como un archivo que no se puede leer | `[Error] Cannot open source file: <ruta>` |
 
 ### 5. Pruebas automáticas
 
@@ -200,7 +210,7 @@ ula-compilers-braille3d-lang/
 | **src**      | Contiene todas las expresiones regulares configuradas con la sintaxis de DeSiGNAR para reconocer palabras reservadas, identificadores, números, la unidad, cadenas de texto y comentarios, además de la lógica para filtrar los espacios en blanco (`WS`), mediante `lexer.cpp`. `source_error.cpp` convierte la posición de un error en línea y columna. |
 | **examples** | Programas de ejemplo y pruebas de funcionamiento del Analizador Léxico. |
 
-**Makefile:** Configura el proyecto en C++17 y compila el ejecutable del lexer. DeSiGNAR no se incluye en el repositorio: es un requisito del sistema.
+**Makefile:** Configura el proyecto en C++17 y compila el intérprete. DeSiGNAR no se incluye en el repositorio: es un requisito del sistema.
 
 ---
 

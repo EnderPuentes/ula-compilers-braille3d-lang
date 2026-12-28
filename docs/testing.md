@@ -10,7 +10,7 @@ Desde la carpeta raíz del repositorio:
 make test
 ```
 
-Compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación imprime su resultado, agrupado por tema, y al final hay un resumen:
+Compila el intérprete en `build/braille3d`, y compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación imprime su resultado, agrupado por tema, y al final hay un resumen:
 
 ```text
 == keywords
@@ -39,6 +39,14 @@ Para ejecutar una sola prueba:
 ```bash
 make build/lexer.test
 ./build/lexer.test
+```
+
+`driver.test` ejecuta `build/braille3d`, así que antes hay que compilar el programa:
+
+```bash
+make build
+make build/driver.test
+./build/driver.test
 ```
 
 Hay que ejecutarlas desde la raíz del proyecto, porque las pruebas leen los programas de `examples/` con rutas relativas.
@@ -79,6 +87,7 @@ test: build/lexer.test failed.
 | `test/prerequisites.test.cpp` | que DeSiGNAR compila, enlaza y funciona con tu compilador y tus rutas: inserta y busca un valor en un `AVLTree`. No prueba código del proyecto |
 | `test/lexer.test.cpp` | las reglas del analizador léxico, descritas abajo |
 | `test/parser.test.cpp` | el analizador sintáctico, con los tokens del lexer real, descrito abajo |
+| `test/driver.test.cpp` | el programa `build/braille3d`: los ejemplos terminan con código 0 e imprimen tokens y árbol; un error léxico, un error sintáctico, un archivo que no existe y un directorio terminan con código 1 y su etiqueta |
 
 ### Qué cubre `lexer.test.cpp`
 

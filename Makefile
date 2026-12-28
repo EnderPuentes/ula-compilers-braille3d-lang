@@ -95,7 +95,7 @@ format-check: check-clang-format ## Check the format without changing files
 	$(CLANG_FORMAT) --dry-run --Werror $(CXX_FILES)
 
 # --- Tests ---------------------------------------------------------------
-test: check-deps $(TEST_BINS) ## Build and run every test/*.test.cpp
+test: check-deps build $(TEST_BINS) ## Build the interpreter and every test, and run the tests
 	@for test in $(TEST_BINS); do \
 		$$test || { echo "test: $$test failed."; exit 1; }; \
 	done

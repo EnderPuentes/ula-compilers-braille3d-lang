@@ -4,7 +4,7 @@ Este documento describe `Braille3D::ParserB3D`, el analizador sintáctico del le
 
 ## 1. La clase
 
-`ParserB3D` usa `Designar::Grammar` y `Designar::LLParser`. El constructor registra las producciones y construye la tabla LL(1). Si la gramática dejara de ser LL(1), `LLParser` lanzaría `std::domain_error`; es un error de programación y no se captura.
+`ParserB3D` usa `Designar::Grammar` y `Designar::LLParser`. El constructor registra las producciones y construye la tabla LL(1). Si la gramática dejara de ser LL(1), `LLParser` lanzaría `std::domain_error`; es un error de programación y el analizador no la captura.
 
 `parse(tokens, source_code)` recibe los tokens de `LexerB3D::tokenize(source_code)` y devuelve un `ParseTree`, un `std::unique_ptr` que libera el árbol completo al destruirse. El texto fuente se usa para calcular la línea y la columna de un error.
 
@@ -19,7 +19,7 @@ Braille3D::print_tree(*tree, std::cout);
 
 El analizador guarda una referencia a su propia gramática, por eso no se puede copiar ni mover. Conviene construir una sola instancia y reutilizarla.
 
-El programa `build/braille3d` todavía no llama al analizador.
+El programa `build/braille3d` lo llama después del analizador léxico e imprime el árbol; un `SyntaxError` sale en `stderr` con la etiqueta `[Syntax error]` (ver [`lexer.md`](lexer.md), sección 4).
 
 ## 2. Gramática
 
