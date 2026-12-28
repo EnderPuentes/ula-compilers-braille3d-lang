@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.0](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/compare/v1.0.2...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* **cli:** print the parse tree and label each kind of error ([7f840b8](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/7f840b8a427b34f1143e6c8efc92fa49c532be5e))
+* **lexer:** report the line and column of lexical errors ([5b3d15e](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/5b3d15ee0f83a87beb3105f5ce58c549f67a438e))
+* **parser:** add the LL(1) parser and its parse tree ([fb3860b](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/fb3860b4dfa7c84a19833b52f4a1ebe9968592d6))
+* **parser:** add the LL(1) parser with parse tree and error positions ([182a6e2](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/182a6e29df452758771497a0bf07e6fa57c60882))
+
+
+### Documentation
+
+* describe the parser phase ([547829c](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/547829c0f7957ffee6abd41f45b52b03b346c388))
+* fix the DeSiGNAR checkout and update the make test description ([bd62888](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/bd62888108e0cfd7a2076ce06e4cf3ac8a5eee02))
+
+
+### Miscellaneous Chores
+
+* merge develop into main ([2dd7fd6](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/2dd7fd693e323def83cf76946fe6a6c62db6e492))
+* sync main into develop ([8fef798](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/commit/8fef7985f4d56eb52c8b44549c120cc0bbc7e9c4))
+
 ## [1.0.2](https://github.com/EnderPuentes/ula-compilers-braille3d-lang/compare/v1.0.1...v1.0.2) (2026-11-17)
 
 
