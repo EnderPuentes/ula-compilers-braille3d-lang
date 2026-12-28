@@ -16,6 +16,7 @@
       keeps;
     - the characters a comment accepts, which a string does not;
     - lexical errors, which must be reported as std::runtime_error;
+    - the line and column that a Braille3D::LexicalError carries;
     - the example programs in examples/, which must scan without errors.
 
     How it works. There is no test framework. Every check() prints one line
@@ -48,6 +49,7 @@
 #include <vector>
 
 #include <braille3d/lexer.hpp>
+#include <braille3d/source_error.hpp>
 
 namespace
 {
@@ -189,6 +191,28 @@ namespace
             return true;
         }
         return false;
+    }
+
+    /** Scans `source` with tokenize(), or with tokenize_raw() when `raw` is
+        true, and returns the location of the lexical error as "L:C". Returns
+        a readable text when there is no error or when it has another type. */
+    std::string error_location(const Braille3D::LexerB3D& lexer,
+                               const std::string& source, bool raw)
+    {
+        try
+        {
+            raw ? lexer.tokenize_raw(source) : lexer.tokenize(source);
+        }
+        catch (const Braille3D::LexicalError& error)
+        {
+            return std::to_string(error.location().line) + ":" +
+                   std::to_string(error.location().column);
+        }
+        catch (const std::runtime_error& error)
+        {
+            return std::string("NOT_A_LEXICAL_ERROR: ") + error.what();
+        }
+        return "NO_ERROR";
     }
 
     /** Returns the whole content of the file at `path`, or an empty string
@@ -378,6 +402,47 @@ namespace
               "a number that ends with a dot is an error");
     }
 
+    /** A lexical error says where it happened: line and column, both starting
+        at 1. The column counts characters, not the bytes of UTF-8. */
+    void test_error_locations(const Braille3D::LexerB3D& lexer)
+    {
+        begin_group("error locations");
+
+        struct Case
+        {
+            const char* source;
+            const char* expected;
+            const char* what;
+        };
+        const Case cases[] = {
+            {"PLATE @", "1:7", "a stray character is at its own column"},
+            {"PLATE {\n  WIDTH = 5.;\n}", "2:12",
+             "an error on the second line reports that line"},
+            {"\"\xc3\xb1\" @", "1:5", "columns count characters, not bytes"},
+            {"PLATE\r\n@", "2:1", "CRLF starts one new line"},
+            {"\"abc", "1:1", "an unterminated string is at its opening quote"}};
+
+        for (const Case& item : cases)
+        {
+            check(error_location(lexer, item.source, false) == item.expected &&
+                      error_location(lexer, item.source, true) == item.expected,
+                  item.what);
+        }
+
+        std::string message;
+        try
+        {
+            lexer.tokenize("PLATE @");
+        }
+        catch (const Braille3D::LexicalError& error)
+        {
+            message = error.what();
+        }
+        check(message == "line 1, column 7: unrecognized character or "
+                         "malformed token",
+              "the message has the line, the column and the reason");
+    }
+
     /** The example programs of examples/ are valid braille3d, so each one
         must scan without a lexical error and produce tokens. The paths are
         relative to the project root, which is where `make test` runs. */
@@ -418,6 +483,7 @@ int main()
     test_whitespace_and_comments(lexer);
     test_comment_characters(lexer);
     test_errors(lexer);
+    test_error_locations(lexer);
     test_examples(lexer);
 
     return print_summary() > 0 ? 1 : 0;

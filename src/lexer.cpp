@@ -4,6 +4,10 @@
 
 #include <braille3d/lexer.hpp>
 
+#include <stdexcept>
+
+#include <braille3d/source_error.hpp>
+
 namespace Braille3D
 {
     LexerB3D::LexerB3D()
@@ -91,14 +95,33 @@ namespace Braille3D
     Designar::DynArray<Designar::Token>
     LexerB3D::tokenize_raw(const std::string& source_code) const
     {
-        return lexer_.tokenize(source_code);
+        try
+        {
+            return lexer_.tokenize(source_code);
+        }
+        catch (const std::runtime_error& error)
+        {
+            // The library gives the byte offset only inside its message. Its
+            // text is not reused: it prints one byte of the character.
+            const std::string message = error.what();
+            const std::string marker = "at position ";
+            const std::string::size_type start = message.find(marker);
+            if (start == std::string::npos)
+            {
+                throw; // unknown format: keep the library error
+            }
+            const Designar::nat_t offset =
+                std::stoul(message.substr(start + marker.size()));
+            throw LexicalError(locate(source_code, offset),
+                               "unrecognized character or malformed token");
+        }
     }
 
     Designar::DynArray<Designar::Token>
     LexerB3D::tokenize(const std::string& source_code) const
     {
         const Designar::DynArray<Designar::Token> all_tokens =
-            lexer_.tokenize(source_code);
+            tokenize_raw(source_code);
         Designar::DynArray<Designar::Token> clean_tokens;
 
         for (Designar::nat_t i = 0; i < all_tokens.size(); ++i)

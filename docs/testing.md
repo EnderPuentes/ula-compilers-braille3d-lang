@@ -10,7 +10,7 @@ Desde la carpeta raíz del repositorio:
 make test
 ```
 
-Compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación imprime su resultado, agrupado por tema, y al final hay un resumen:
+Compila el intérprete en `build/braille3d`, y compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación imprime su resultado, agrupado por tema, y al final hay un resumen:
 
 ```text
 == keywords
@@ -22,7 +22,7 @@ Compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación impri
   keywords                23/23
   numbers and unit        5/5
   ...
-  total                   62/62
+  total                   79/79
 test: all tests passed
 ```
 
@@ -41,22 +41,35 @@ make build/lexer.test
 ./build/lexer.test
 ```
 
+`driver.test` ejecuta `build/braille3d`, así que antes hay que compilar el programa:
+
+```bash
+make build
+make build/driver.test
+./build/driver.test
+```
+
 Hay que ejecutarlas desde la raíz del proyecto, porque las pruebas leen los programas de `examples/` con rutas relativas.
 
 ### Cómo se ve un fallo
 
-Una comprobación que falla se marca `[FAIL]` y la prueba continúa, de modo que una sola ejecución lista todos los problemas. En el resumen, el grupo muestra cuántas pasaron, y al final aparece la lista de las que fallaron. Por ejemplo, si la regla de espacios en blanco dejara de reconocer los saltos de línea:
+Una comprobación que falla se marca `[FAIL]` y la prueba continúa. Además, `make test` ejecuta todos los archivos de prueba aunque uno falle, de modo que una sola ejecución lista todos los problemas. En el resumen, el grupo muestra cuántas pasaron, y al final aparece la lista de las que fallaron. Por ejemplo, si la regla de espacios en blanco dejara de reconocer los saltos de línea, esta sería la parte de `lexer.test` (las demás pruebas que usan el lexer también fallan):
 
 ```text
 == whitespace and comments
   [FAIL] a line break is whitespace
   [FAIL] a tab is whitespace
+  [FAIL] a carriage return followed by a line break is whitespace
   [FAIL] the letters n, t and r are identifiers, not whitespace
   ...
 
 == summary
   whitespace and comments 1/8
-  total                   52/62
+  comment characters      6/11
+  ...
+  error locations         4/6
+  example programs        6/9
+  total                   62/79
 
 failed checks:
   - whitespace and comments: a line break is whitespace
@@ -73,6 +86,8 @@ test: build/lexer.test failed.
 | --- | --- |
 | `test/prerequisites.test.cpp` | que DeSiGNAR compila, enlaza y funciona con tu compilador y tus rutas: inserta y busca un valor en un `AVLTree`. No prueba código del proyecto |
 | `test/lexer.test.cpp` | las reglas del analizador léxico, descritas abajo |
+| `test/parser.test.cpp` | el analizador sintáctico, con los tokens del lexer real, descrito abajo |
+| `test/driver.test.cpp` | el programa `build/braille3d`: los ejemplos terminan con código 0 e imprimen tokens y árbol; un error léxico, un error sintáctico, un archivo que no existe y un directorio terminan con código 1 y su etiqueta |
 
 ### Qué cubre `lexer.test.cpp`
 
@@ -86,9 +101,23 @@ test: build/lexer.test failed.
 | Espacios y comentarios | los saltos de línea, tabuladores y retornos de carro son espacios; las letras `n`, `t` y `r` no lo son; `tokenize()` descarta espacios y comentarios, y `tokenize_raw()` los conserva |
 | Caracteres de comentarios | un comentario acepta `'`, `$`, `%`, `&`, `@`, `<`, `>`, `[`, `]`, `^`, `~`, `` ` ``, `\`, `¿` y `¡`; una `"` o una `{` lo terminan; una cadena sigue rechazando esos símbolos |
 | Errores léxicos | un carácter suelto (`@`), una cadena sin cerrar y un número terminado en punto lanzan `std::runtime_error` |
+| Ubicación de errores | `LexicalError` indica la línea y la columna correctas con `tokenize()` y `tokenize_raw()`: en la primera y segunda línea, con `ñ`, con saltos `\r\n` y en una cadena sin cerrar; el mensaje incluye línea, columna y motivo |
 | Programas de ejemplo | cada archivo de `examples/` se analiza sin error y produce tokens |
 
 Los casos de espacios en blanco existen por un error real: la regla `WS` llegó a escribirse con `\\n`, `\\t` y `\\r`, que DeSiGNAR interpreta como las letras `n`, `t` y `r`. Con ese error, cualquier archivo de varias líneas fallaba. Ver [`lexer.md`](lexer.md), sección 3.
+
+### Qué cubre `parser.test.cpp`
+
+| Grupo | Qué garantiza |
+| --- | --- |
+| Forma del árbol | el árbol impreso completo de una fuente vacía, de solo comentarios, de `PLATE {}` y de una plantilla con un atributo |
+| Producciones | cada producción de la gramática se usa al menos una vez: los atributos en `PLATE` y `TEMPLATE`, `USE`, los bloques `TEXT` y `BRAILLE`, las posiciones y orientaciones, y el orden libre |
+| Fase semántica | un atributo repetido, una plantilla inexistente y un `TEXT` sin `CONTENT` se aceptan |
+| Programas de ejemplo | cada archivo de `examples/` se analiza sin error |
+| Mensajes de error | el mensaje completo, con línea, columna, lo encontrado y lo esperado |
+| Programas rechazados | un valor ausente, un atributo en el bloque equivocado y `(`, `)` o `,` lanzan `SyntaxError` |
+
+Ver [`parser.md`](parser.md).
 
 ## Cómo está hecha una prueba
 

@@ -26,9 +26,11 @@ El diseño sigue el de DeSiGNAR: cada módulo es un par `include/braille3d/<mód
 El intérprete se construye por etapas. Cada etapa tiene su propio issue:
 
 1. **Lexer** (issue #2): lee el texto fuente y produce tokens.
-2. **Parser** (issue #3): lee los tokens y comprueba la gramática.
+2. **Parser** (issue #3): lee los tokens, comprueba la gramática y produce un árbol de análisis. Es un analizador LL(1) sobre `Designar::LLParser` y se detiene en el primer error, con su línea y columna. La gramática está en [`parser.md`](parser.md).
 
-Las etapas posteriores al parser se definen cuando se escriba la especificación del lenguaje.
+Las dos etapas comparten el módulo `source_error`: `locate()` convierte una posición en bytes del texto fuente en línea y columna, y `SourceError` es la base de `LexicalError` y `SyntaxError`.
+
+Las etapas posteriores al parser se definen cuando se especifique el significado del lenguaje.
 
 ## Dependencias
 
@@ -40,6 +42,5 @@ Los targets de `make` están en el [README](../README.md#targets-de-make). El ho
 
 ## Puntos abiertos
 
-- La especificación del lenguaje: sintaxis y significado de braille3d.
-- Si el parser usa el módulo de compiladores de DeSiGNAR (`llparser.hpp`) o se escribe a mano. El lexer ya usa `Designar::Lexer`.
+- El significado de los programas braille3d.
 - Las etapas posteriores al parser.

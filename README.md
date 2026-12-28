@@ -30,6 +30,26 @@ El analizador léxico es la primera etapa del intérprete. Lee el texto de un ar
 - [Sintaxis del lenguaje](docs/syntax.md): cómo escribir un archivo `.b3d`.
 - [Ejemplos](examples/README.md): qué prueba cada programa.
 
+### Fase 2: analizador sintáctico
+
+El analizador sintáctico es la segunda etapa del intérprete. Recibe los tokens del analizador léxico, comprueba que sigan la gramática del lenguaje y produce un árbol de análisis, que el programa imprime. Es un analizador LL(1) construido con las clases `Designar::Grammar` y `Designar::LLParser` de DeSiGNAR.
+
+**Qué comprueba**
+
+- El programa es una secuencia de bloques `TEMPLATE` y `PLATE`.
+- Cada bloque admite solo sus atributos e instrucciones; dentro de él el orden es libre.
+- Las dimensiones llevan un número y la unidad `mm`, las sentencias terminan en `;` y las llaves cierran cada bloque.
+- Se detiene en el primer error e indica la línea y la columna.
+
+No comprueba atributos repetidos u obligatorios ni que exista la plantilla de un `USE`: eso corresponde a la fase semántica.
+
+**Para más información**
+
+- [Compilar y ejecutar](#compilar-y-ejecutar): cómo analizar un programa `.b3d`.
+- [Implementación del analizador sintáctico](docs/parser.md): gramática, conjuntos FIRST y FOLLOW, árbol y errores.
+- [Sintaxis del lenguaje](docs/syntax.md): qué admite cada bloque.
+- [Ejemplos](examples/README.md): programas que el analizador acepta.
+
 ¿Primera vez aquí? Empieza con [`docs/getting-started.md`](docs/getting-started.md). Las reglas del proyecto están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Requisitos previos
@@ -43,7 +63,7 @@ Instala estas herramientas **antes** de cualquier otro paso. Este README asume q
 | `git` | cualquier versión reciente | clonar DeSiGNAR | `git --version` |
 | `clang-format` | 14 o superior (opcional) | `make format`, `make format-check` y el hook `pre-commit` | `clang-format --version` |
 | CMake | 3.20+ | instalar DeSiGNAR, **una sola vez** | `cmake --version` |
-| DeSiGNAR | 4.0.1 (commit `ab9099c`) | la biblioteca de estructuras de datos | ver [Instalar DeSiGNAR](#instalar-designar) |
+| DeSiGNAR | 4.0.1 (tag `v4.0.1`) | la biblioteca de estructuras de datos | ver [Instalar DeSiGNAR](#instalar-designar) |
 
 CMake solo se usa para compilar e instalar DeSiGNAR. Si DeSiGNAR ya está instalado en tu máquina, no necesitas CMake. Obtén CMake con el gestor de paquetes de tu sistema o en <https://cmake.org/download/>.
 
@@ -56,7 +76,7 @@ Compílala e instálala en un prefijo propio, por ejemplo `~/.local`:
 ```bash
 git clone https://github.com/R3mmurd/DeSiGNAR.git
 cd DeSiGNAR
-git checkout ab9099c
+git checkout v4.0.1
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDESIGNAR_BUILD_SAMPLES=OFF -DDESIGNAR_BUILD_TESTS=OFF
 cmake --build build --parallel
 cmake --install build --prefix ~/.local
@@ -99,7 +119,7 @@ La biblioteca se incluye con `-isystem`, de modo que las advertencias dentro de 
 make help          # lista los targets
 make show-config   # muestra el compilador y las rutas en uso
 make check-deps    # comprueba el compilador, las cabeceras de DeSiGNAR y libDesignar.a
-make test          # compila y ejecuta cada test/*.test.cpp contra DeSiGNAR
+make test          # compila el intérprete y los tests, y los ejecuta contra DeSiGNAR
 ```
 
 Cada comprobación se detiene en el primer problema y lo nombra: el compilador, las cabeceras de DeSiGNAR, `libDesignar.a`, o un test que no compila (estándar incorrecto, o DeSiGNAR compilado con otro compilador).
@@ -113,7 +133,7 @@ make build
 ./build/braille3d examples/health-center.b3d
 ```
 
-El programa recibe como argumento el archivo `.b3d` y muestra sus tokens. Los detalles están en [`docs/lexer.md`](docs/lexer.md).
+El programa recibe como argumento el archivo `.b3d` y muestra sus tokens y su árbol de análisis. Los detalles están en [`docs/lexer.md`](docs/lexer.md) y [`docs/parser.md`](docs/parser.md).
 
 ## Estructura del proyecto
 
@@ -123,7 +143,7 @@ El programa recibe como argumento el archivo `.b3d` y muestra sus tokens. Los de
 | `include/` | cabeceras del proyecto (`include/braille3d/` para los módulos) |
 | `examples/` | programas `.b3d` de ejemplo |
 | `test/` | tests, con el nombre `<nombre>.test.cpp` |
-| `docs/` | documentación: [`getting-started.md`](docs/getting-started.md), [`architecture.md`](docs/architecture.md), [`lexer.md`](docs/lexer.md), [`syntax.md`](docs/syntax.md), [`testing.md`](docs/testing.md), [`releasing.md`](docs/releasing.md) |
+| `docs/` | documentación: [`getting-started.md`](docs/getting-started.md), [`architecture.md`](docs/architecture.md), [`lexer.md`](docs/lexer.md), [`parser.md`](docs/parser.md), [`syntax.md`](docs/syntax.md), [`testing.md`](docs/testing.md), [`releasing.md`](docs/releasing.md) |
 | `CONTRIBUTING.md` | cómo contribuir: ramas, commits, comprobaciones y pull requests |
 | `config.mk` | configuración del compilador y de DeSiGNAR |
 | `Makefile` | targets de compilación, lint, formato y tests |
@@ -139,7 +159,7 @@ El programa recibe como argumento el archivo `.b3d` y muestra sus tokens. Los de
 | `make lint` | compila cada archivo con las advertencias como errores, sin generar archivos de salida |
 | `make format` | da formato a cada archivo C++ en el sitio (requiere `clang-format`) |
 | `make format-check` | comprueba el formato sin modificar archivos (requiere `clang-format`) |
-| `make test` | compila y ejecuta cada `test/*.test.cpp` |
+| `make test` | compila el intérprete, y compila y ejecuta cada `test/*.test.cpp` |
 | `make check-deps` | comprueba el compilador y DeSiGNAR |
 | `make clean` | elimina `build/` |
 
