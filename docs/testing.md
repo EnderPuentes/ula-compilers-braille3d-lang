@@ -78,6 +78,7 @@ test: build/lexer.test failed.
 | --- | --- |
 | `test/prerequisites.test.cpp` | que DeSiGNAR compila, enlaza y funciona con tu compilador y tus rutas: inserta y busca un valor en un `AVLTree`. No prueba código del proyecto |
 | `test/lexer.test.cpp` | las reglas del analizador léxico, descritas abajo |
+| `test/parser.test.cpp` | el analizador sintáctico, con los tokens del lexer real, descrito abajo |
 
 ### Qué cubre `lexer.test.cpp`
 
@@ -95,6 +96,19 @@ test: build/lexer.test failed.
 | Programas de ejemplo | cada archivo de `examples/` se analiza sin error y produce tokens |
 
 Los casos de espacios en blanco existen por un error real: la regla `WS` llegó a escribirse con `\\n`, `\\t` y `\\r`, que DeSiGNAR interpreta como las letras `n`, `t` y `r`. Con ese error, cualquier archivo de varias líneas fallaba. Ver [`lexer.md`](lexer.md), sección 3.
+
+### Qué cubre `parser.test.cpp`
+
+| Grupo | Qué garantiza |
+| --- | --- |
+| Forma del árbol | el árbol impreso completo de una fuente vacía, de solo comentarios, de `PLATE {}` y de una plantilla con un atributo |
+| Producciones | cada producción de la gramática se usa al menos una vez: los atributos en `PLATE` y `TEMPLATE`, `USE`, los bloques `TEXT` y `BRAILLE`, las posiciones y orientaciones, y el orden libre |
+| Fase semántica | un atributo repetido, una plantilla inexistente y un `TEXT` sin `CONTENT` se aceptan |
+| Programas de ejemplo | cada archivo de `examples/` se analiza sin error |
+| Mensajes de error | el mensaje completo, con línea, columna, lo encontrado y lo esperado |
+| Programas rechazados | un valor ausente, un atributo en el bloque equivocado y `(`, `)` o `,` lanzan `SyntaxError` |
+
+Ver [`parser.md`](parser.md).
 
 ## Cómo está hecha una prueba
 
