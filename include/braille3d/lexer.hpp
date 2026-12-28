@@ -39,14 +39,16 @@ namespace Braille3D
 
         /** Scans `source_code` and returns its tokens without the WS and
             COMMENT tokens, ready to be consumed by a parser.
-            Throws std::runtime_error at the first position no rule can
-            match, which is a lexical error. */
+            Throws LexicalError (see source_error.hpp) at the first position
+            no rule can match. */
         Designar::DynArray<Designar::Token>
         tokenize(const std::string& source_code) const;
 
         /** Scans `source_code` and returns every token, including WS and
             COMMENT. Useful to check that each character of the source is
-            recognized by some rule. */
+            recognized by some rule.
+            Throws LexicalError (see source_error.hpp) at the first position
+            no rule can match. */
         Designar::DynArray<Designar::Token>
         tokenize_raw(const std::string& source_code) const;
     };

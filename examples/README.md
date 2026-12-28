@@ -1,6 +1,6 @@
 # Ejemplos
 
-Programas `.b3d` de prueba para el analizador léxico. La sintaxis del lenguaje está descrita en [`docs/syntax.md`](../docs/syntax.md).
+Programas `.b3d` de prueba para los analizadores léxico y sintáctico: al ejecutar uno se imprimen sus tokens y su árbol de análisis. La sintaxis del lenguaje está descrita en [`docs/syntax.md`](../docs/syntax.md).
 
 | Archivo | Qué muestra |
 | --- | --- |

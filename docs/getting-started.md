@@ -69,7 +69,7 @@ make check-deps
 make test
 ```
 
-`make check-deps` se detiene en la primera pieza que falta y la nombra. `make test` compila y ejecuta cada test de `test/`.
+`make check-deps` se detiene en la primera pieza que falta y la nombra. `make test` compila el intérprete, y compila y ejecuta cada test de `test/`.
 
 ## 6. Compilar y ejecutar
 
