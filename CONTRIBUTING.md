@@ -65,7 +65,7 @@ make test
 | --- | --- |
 | `make format` | da formato a los archivos C++ con `clang-format` (estilo en `.clang-format`) |
 | `make lint` | compila cada archivo con las advertencias como errores |
-| `make test` | compila y ejecuta cada `test/*.test.cpp` |
+| `make test` | compila el intérprete, y compila y ejecuta cada `test/*.test.cpp` |
 
 Los hooks de `.githooks/` ejecutan estas comprobaciones por ti (ver [`.githooks/README.md`](.githooks/README.md)). Se ejecutan en tu máquina y no en CI, así que deben estar activos: `git config core.hooksPath .githooks`.
 

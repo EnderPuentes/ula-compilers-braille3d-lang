@@ -117,6 +117,8 @@ Program
     Declarations
 ```
 
+Las listas de la gramática son recursivas por la derecha: el resto de una lista es un hijo del elemento anterior. Por eso cada elemento añade un nivel de sangría y el tamaño de la salida crece con el cuadrado del número de elementos. Con programas enormes, de cientos de miles de elementos, la impresión puede agotar la pila.
+
 ## 7. Errores
 
 El analizador se detiene en el primer error y lanza `Braille3D::SyntaxError`. El mensaje tiene la línea, la columna (contada en caracteres, no en bytes), lo que encontró y lo que esperaba o estaba analizando:

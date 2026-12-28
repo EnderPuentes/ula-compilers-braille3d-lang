@@ -63,7 +63,7 @@ Instala estas herramientas **antes** de cualquier otro paso. Este README asume q
 | `git` | cualquier versión reciente | clonar DeSiGNAR | `git --version` |
 | `clang-format` | 14 o superior (opcional) | `make format`, `make format-check` y el hook `pre-commit` | `clang-format --version` |
 | CMake | 3.20+ | instalar DeSiGNAR, **una sola vez** | `cmake --version` |
-| DeSiGNAR | 4.0.1 (commit `ab9099c`) | la biblioteca de estructuras de datos | ver [Instalar DeSiGNAR](#instalar-designar) |
+| DeSiGNAR | 4.0.1 (tag `v4.0.1`) | la biblioteca de estructuras de datos | ver [Instalar DeSiGNAR](#instalar-designar) |
 
 CMake solo se usa para compilar e instalar DeSiGNAR. Si DeSiGNAR ya está instalado en tu máquina, no necesitas CMake. Obtén CMake con el gestor de paquetes de tu sistema o en <https://cmake.org/download/>.
 
@@ -76,7 +76,7 @@ Compílala e instálala en un prefijo propio, por ejemplo `~/.local`:
 ```bash
 git clone https://github.com/R3mmurd/DeSiGNAR.git
 cd DeSiGNAR
-git checkout ab9099c
+git checkout v4.0.1
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDESIGNAR_BUILD_SAMPLES=OFF -DDESIGNAR_BUILD_TESTS=OFF
 cmake --build build --parallel
 cmake --install build --prefix ~/.local
@@ -119,7 +119,7 @@ La biblioteca se incluye con `-isystem`, de modo que las advertencias dentro de 
 make help          # lista los targets
 make show-config   # muestra el compilador y las rutas en uso
 make check-deps    # comprueba el compilador, las cabeceras de DeSiGNAR y libDesignar.a
-make test          # compila y ejecuta cada test/*.test.cpp contra DeSiGNAR
+make test          # compila el intérprete y los tests, y los ejecuta contra DeSiGNAR
 ```
 
 Cada comprobación se detiene en el primer problema y lo nombra: el compilador, las cabeceras de DeSiGNAR, `libDesignar.a`, o un test que no compila (estándar incorrecto, o DeSiGNAR compilado con otro compilador).
