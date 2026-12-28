@@ -30,6 +30,26 @@ El analizador léxico es la primera etapa del intérprete. Lee el texto de un ar
 - [Sintaxis del lenguaje](docs/syntax.md): cómo escribir un archivo `.b3d`.
 - [Ejemplos](examples/README.md): qué prueba cada programa.
 
+### Fase 2: analizador sintáctico
+
+El analizador sintáctico es la segunda etapa del intérprete. Recibe los tokens del analizador léxico, comprueba que sigan la gramática del lenguaje y produce un árbol de análisis, que el programa imprime. Es un analizador LL(1) construido con las clases `Designar::Grammar` y `Designar::LLParser` de DeSiGNAR.
+
+**Qué comprueba**
+
+- El programa es una secuencia de bloques `TEMPLATE` y `PLATE`.
+- Cada bloque admite solo sus atributos e instrucciones; dentro de él el orden es libre.
+- Las dimensiones llevan un número y la unidad `mm`, las sentencias terminan en `;` y las llaves cierran cada bloque.
+- Se detiene en el primer error e indica la línea y la columna.
+
+No comprueba atributos repetidos u obligatorios ni que exista la plantilla de un `USE`: eso corresponde a la fase semántica.
+
+**Para más información**
+
+- [Compilar y ejecutar](#compilar-y-ejecutar): cómo analizar un programa `.b3d`.
+- [Implementación del analizador sintáctico](docs/parser.md): gramática, conjuntos FIRST y FOLLOW, árbol y errores.
+- [Sintaxis del lenguaje](docs/syntax.md): qué admite cada bloque.
+- [Ejemplos](examples/README.md): programas que el analizador acepta.
+
 ¿Primera vez aquí? Empieza con [`docs/getting-started.md`](docs/getting-started.md). Las reglas del proyecto están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Requisitos previos
@@ -123,7 +143,7 @@ El programa recibe como argumento el archivo `.b3d` y muestra sus tokens y su á
 | `include/` | cabeceras del proyecto (`include/braille3d/` para los módulos) |
 | `examples/` | programas `.b3d` de ejemplo |
 | `test/` | tests, con el nombre `<nombre>.test.cpp` |
-| `docs/` | documentación: [`getting-started.md`](docs/getting-started.md), [`architecture.md`](docs/architecture.md), [`lexer.md`](docs/lexer.md), [`syntax.md`](docs/syntax.md), [`testing.md`](docs/testing.md), [`releasing.md`](docs/releasing.md) |
+| `docs/` | documentación: [`getting-started.md`](docs/getting-started.md), [`architecture.md`](docs/architecture.md), [`lexer.md`](docs/lexer.md), [`parser.md`](docs/parser.md), [`syntax.md`](docs/syntax.md), [`testing.md`](docs/testing.md), [`releasing.md`](docs/releasing.md) |
 | `CONTRIBUTING.md` | cómo contribuir: ramas, commits, comprobaciones y pull requests |
 | `config.mk` | configuración del compilador y de DeSiGNAR |
 | `Makefile` | targets de compilación, lint, formato y tests |

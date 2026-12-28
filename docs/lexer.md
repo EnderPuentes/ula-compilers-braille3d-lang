@@ -13,7 +13,7 @@ El diseño del analizador léxico está encapsulado dentro del espacio de nombre
 1. **Métodos Públicos:**
     * `LexerB3D()`: Constructor encargado de invocar internamente a `setup_rules()` para inicializar todas las reglas del lenguaje.
     * `void setup_rules()`: Método responsable de registrar las expresiones regulares de palabras reservadas, identificadores, números y operadores.
-    * `tokenize(const std::string& source_code)`: Procesa el código fuente, eliminando los espacios en blanco (`WS`) y los comentarios (`COMMENT`), para entregar un flujo limpio destinado al Parser y optimizar la construcción del **Árbol de Análisis Sintáctico (AST)**.
+    * `tokenize(const std::string& source_code)`: Procesa el código fuente, eliminando los espacios en blanco (`WS`) y los comentarios (`COMMENT`), para entregar un flujo limpio destinado al Parser y optimizar la construcción del **árbol de análisis**.
     * `tokenize_raw(const std::string& source_code)`: Devuelve la totalidad de los tokens (incluyendo espacios y comentarios), facilitando las tareas de depuración y permitiendo comprobar que cada carácter del archivo fuente es reconocido por las expresiones regulares.
 
 2. **Errores léxicos:** si ninguna regla reconoce un carácter, `tokenize()` y `tokenize_raw()` lanzan `Braille3D::LexicalError`, declarado en `include/braille3d/source_error.hpp` y derivado de `std::runtime_error`. El error indica la línea y la columna, ambas desde 1, y su mensaje es `line L, column C: unrecognized character or malformed token`.
@@ -74,12 +74,14 @@ Para mantener la modularidad y la limpieza en el código fuente, se definieron c
 | Token (identificador en C++) | Lexema / Patrón | Descripción                                                |
 | :--------------------------- | :-------------- | :--------------------------------------------------------- |
 | **`ASSIGN`**    | `"="`   | Operador de asignación para propiedades o atributos.            |
-| **`LPAREN`**    | `"\\("` | Paréntesis de apertura para parámetros o agrupaciones.          |
-| **`RPAREN`**    | `"\\)"` | Paréntesis de cierre.                                           |
+| **`LPAREN`**    | `"\\("` | Paréntesis de apertura. La gramática no lo usa.                 |
+| **`RPAREN`**    | `"\\)"` | Paréntesis de cierre. La gramática no lo usa.                   |
 | **`LBRACE`**    | `"\\{"` | Llave de apertura para bloques de código o estructuras.         |
 | **`RBRACE`**    | `"\\}"` | Llave de cierre de bloques.                                     |
-| **`COMMA`**     | `","`   | Coma para separar elementos en listas o parámetros.             |
+| **`COMMA`**     | `","`   | Coma. La gramática no la usa.                                   |
 | **`SEMICOLON`** | `";"`   | Delimitador de fin de sentencia o instrucción.                  |
+
+`LPAREN`, `RPAREN` y `COMMA` se reconocen, pero ninguna producción de la [gramática](parser.md) los usa: fuera de una cadena o un comentario producen un error sintáctico.
 
 4. **Elementos Omitidos:**
 
@@ -108,7 +110,7 @@ Para evitar conflictos entre tokens con prefijos similares o patrones solapados,
 
 ### 3. Adaptación a DeSiGNAR
 
-La construcción de los autómatas finitos para el reconocimiento de patrones se realiza mediante la clase `Designar::Lexer`. **No se modificó la gramática léxica ni el conjunto de palabras reservadas** de la especificación formal planteada en los documentos de diseño previos. Únicamente se realizaron tres adaptaciones técnicas en la escritura interna de las expresiones regulares, para garantizar la compatibilidad total con el motor de autómatas de **DeSiGNAR**:
+La construcción de los autómatas finitos para el reconocimiento de patrones se realiza mediante la clase `Designar::Lexer`. Se realizaron tres adaptaciones técnicas en la escritura interna de las expresiones regulares, para garantizar la compatibilidad total con el motor de autómatas de **DeSiGNAR**:
 
 1. **Expansión explícita de clases de caracteres:** El motor de expresiones regulares de DeSiGNAR construye los autómatas mediante operadores básicos de concatenación, alternancia (`|`) y cerradura de Kleene (`*`). Los rangos numéricos y alfabéticos se expandieron explícitamente a `(0|1|2|3|4|5|6|7|8|9)`, etc.
 
@@ -185,30 +187,38 @@ ula-compilers-braille3d-lang/
 ├── include/
 │   └── braille3d/
 │       ├── lexer.hpp
+│       ├── parser.hpp
 │       └── source_error.hpp
 ├── src/
 │   ├── lexer.cpp
 │   ├── main.cpp
+│   ├── parser.cpp
 │   └── source_error.cpp
 ├── test/
 │   ├── prerequisites.test.cpp
-│   └── lexer.test.cpp
+│   ├── lexer.test.cpp
+│   ├── parser.test.cpp
+│   └── driver.test.cpp
 ├── examples/
 │   ├── health-center.b3d
 │   ├── room-template.b3d
 │   ├── accessible-sign.b3d
 │   └── README.md
 └── docs/
+    ├── architecture.md
+    ├── getting-started.md
     ├── lexer.md
+    ├── parser.md
+    ├── releasing.md
     ├── syntax.md
     └── testing.md
 ```
 
 | Directorio   | Descripción |
 | :----------- | :---------- |
-| **include**  | Archivos de cabecera (`.hpp`). Declara la clase `LexerB3D` en `include/braille3d/lexer.hpp`, encargada de procesar el código fuente, y los errores con línea y columna en `include/braille3d/source_error.hpp`. |
-| **src**      | Contiene todas las expresiones regulares configuradas con la sintaxis de DeSiGNAR para reconocer palabras reservadas, identificadores, números, la unidad, cadenas de texto y comentarios, además de la lógica para filtrar los espacios en blanco (`WS`), mediante `lexer.cpp`. `source_error.cpp` convierte la posición de un error en línea y columna. |
-| **examples** | Programas de ejemplo y pruebas de funcionamiento del Analizador Léxico. |
+| **include**  | Archivos de cabecera (`.hpp`). Declara la clase `LexerB3D` en `include/braille3d/lexer.hpp`, encargada de procesar el código fuente, la clase `ParserB3D` en `include/braille3d/parser.hpp` y los errores con línea y columna en `include/braille3d/source_error.hpp`. |
+| **src**      | Contiene todas las expresiones regulares configuradas con la sintaxis de DeSiGNAR para reconocer palabras reservadas, identificadores, números, la unidad, cadenas de texto y comentarios, además de la lógica para filtrar los espacios en blanco (`WS`), mediante `lexer.cpp`. `parser.cpp` contiene el analizador sintáctico y `source_error.cpp` convierte la posición de un error en línea y columna. |
+| **examples** | Programas de ejemplo para probar los analizadores léxico y sintáctico. |
 
 **Makefile:** Configura el proyecto en C++17 y compila el intérprete. DeSiGNAR no se incluye en el repositorio: es un requisito del sistema.
 
