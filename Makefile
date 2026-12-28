@@ -96,9 +96,9 @@ format-check: check-clang-format ## Check the format without changing files
 
 # --- Tests ---------------------------------------------------------------
 test: check-deps build $(TEST_BINS) ## Build the interpreter and every test, and run the tests
-	@for test in $(TEST_BINS); do \
-		$$test || { echo "test: $$test failed."; exit 1; }; \
-	done
+	@status=0; for test in $(TEST_BINS); do \
+		$$test || { echo "test: $$test failed."; status=1; }; \
+	done; exit $$status
 	@echo "test: all tests passed"
 
 # FORCE rebuilds every test on each run, so a changed compiler or path

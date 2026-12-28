@@ -53,7 +53,7 @@ Hay que ejecutarlas desde la raíz del proyecto, porque las pruebas leen los pro
 
 ### Cómo se ve un fallo
 
-Una comprobación que falla se marca `[FAIL]` y la prueba continúa, de modo que una sola ejecución lista todos los problemas. En el resumen, el grupo muestra cuántas pasaron, y al final aparece la lista de las que fallaron. Por ejemplo, si la regla de espacios en blanco dejara de reconocer los saltos de línea:
+Una comprobación que falla se marca `[FAIL]` y la prueba continúa. Además, `make test` ejecuta todos los archivos de prueba aunque uno falle, de modo que una sola ejecución lista todos los problemas. En el resumen, el grupo muestra cuántas pasaron, y al final aparece la lista de las que fallaron. Por ejemplo, si la regla de espacios en blanco dejara de reconocer los saltos de línea, esta sería la parte de `lexer.test` (las demás pruebas que usan el lexer también fallan):
 
 ```text
 == whitespace and comments
