@@ -22,7 +22,7 @@ Compila y ejecuta todos los archivos `test/*.test.cpp`. Cada comprobación impri
   keywords                23/23
   numbers and unit        5/5
   ...
-  total                   62/62
+  total                   79/79
 test: all tests passed
 ```
 
@@ -51,12 +51,17 @@ Una comprobación que falla se marca `[FAIL]` y la prueba continúa, de modo que
 == whitespace and comments
   [FAIL] a line break is whitespace
   [FAIL] a tab is whitespace
+  [FAIL] a carriage return followed by a line break is whitespace
   [FAIL] the letters n, t and r are identifiers, not whitespace
   ...
 
 == summary
   whitespace and comments 1/8
-  total                   52/62
+  comment characters      6/11
+  ...
+  error locations         4/6
+  example programs        6/9
+  total                   62/79
 
 failed checks:
   - whitespace and comments: a line break is whitespace
@@ -86,6 +91,7 @@ test: build/lexer.test failed.
 | Espacios y comentarios | los saltos de línea, tabuladores y retornos de carro son espacios; las letras `n`, `t` y `r` no lo son; `tokenize()` descarta espacios y comentarios, y `tokenize_raw()` los conserva |
 | Caracteres de comentarios | un comentario acepta `'`, `$`, `%`, `&`, `@`, `<`, `>`, `[`, `]`, `^`, `~`, `` ` ``, `\`, `¿` y `¡`; una `"` o una `{` lo terminan; una cadena sigue rechazando esos símbolos |
 | Errores léxicos | un carácter suelto (`@`), una cadena sin cerrar y un número terminado en punto lanzan `std::runtime_error` |
+| Ubicación de errores | `LexicalError` indica la línea y la columna correctas con `tokenize()` y `tokenize_raw()`: en la primera y segunda línea, con `ñ`, con saltos `\r\n` y en una cadena sin cerrar; el mensaje incluye línea, columna y motivo |
 | Programas de ejemplo | cada archivo de `examples/` se analiza sin error y produce tokens |
 
 Los casos de espacios en blanco existen por un error real: la regla `WS` llegó a escribirse con `\\n`, `\\t` y `\\r`, que DeSiGNAR interpreta como las letras `n`, `t` y `r`. Con ese error, cualquier archivo de varias líneas fallaba. Ver [`lexer.md`](lexer.md), sección 3.

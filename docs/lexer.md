@@ -16,7 +16,11 @@ El diseño del analizador léxico está encapsulado dentro del espacio de nombre
     * `tokenize(const std::string& source_code)`: Procesa el código fuente, eliminando los espacios en blanco (`WS`) y los comentarios (`COMMENT`), para entregar un flujo limpio destinado al Parser y optimizar la construcción del **Árbol de Análisis Sintáctico (AST)**.
     * `tokenize_raw(const std::string& source_code)`: Devuelve la totalidad de los tokens (incluyendo espacios y comentarios), facilitando las tareas de depuración y permitiendo comprobar que cada carácter del archivo fuente es reconocido por las expresiones regulares.
 
-2. **Atributo Privado:**
+2. **Errores léxicos:** si ninguna regla reconoce un carácter, `tokenize()` y `tokenize_raw()` lanzan `Braille3D::LexicalError`, declarado en `include/braille3d/source_error.hpp` y derivado de `std::runtime_error`. El error indica la línea y la columna, ambas desde 1, y su mensaje es `line L, column C: unrecognized character or malformed token`.
+    * Las columnas cuentan caracteres, no bytes: `ñ` o una vocal acentuada ocupan una sola columna aunque en UTF-8 usen dos bytes.
+    * Un carácter no permitido dentro de una cadena se reporta en la comilla de apertura, porque la cadena completa es la que no se reconoce. Lo mismo ocurre con una cadena sin cerrar.
+
+3. **Atributo Privado:**
     * `Designar::Lexer lexer_`: Objeto central de la biblioteca DeSiGNAR que gestiona el motor de autómatas.
 
 ---
@@ -128,7 +132,7 @@ En la implementación del programa principal (`src/main.cpp`), para mostrar el f
 
 ### 5. Pruebas automáticas
 
-El lexer tiene sus pruebas en `test/lexer.test.cpp`. Comprueban las palabras reservadas, los números y la unidad, los identificadores, las cadenas con tildes y `ñ`, los delimitadores, los espacios y comentarios, los errores léxicos y que los programas de `examples/` se analicen sin error. Se ejecutan con `make test`. La guía completa, con cómo ejecutar una sola prueba y cómo añadir otra, está en [`testing.md`](testing.md).
+El lexer tiene sus pruebas en `test/lexer.test.cpp`. Comprueban las palabras reservadas, los números y la unidad, los identificadores, las cadenas con tildes y `ñ`, los delimitadores, los espacios y comentarios, los errores léxicos, su línea y columna, y que los programas de `examples/` se analicen sin error. Se ejecutan con `make test`. La guía completa, con cómo ejecutar una sola prueba y cómo añadir otra, está en [`testing.md`](testing.md).
 
 
 ---
@@ -170,10 +174,12 @@ ula-compilers-braille3d-lang/
 ├── README.md
 ├── include/
 │   └── braille3d/
-│       └── lexer.hpp
+│       ├── lexer.hpp
+│       └── source_error.hpp
 ├── src/
 │   ├── lexer.cpp
-│   └── main.cpp
+│   ├── main.cpp
+│   └── source_error.cpp
 ├── test/
 │   ├── prerequisites.test.cpp
 │   └── lexer.test.cpp
@@ -190,8 +196,8 @@ ula-compilers-braille3d-lang/
 
 | Directorio   | Descripción |
 | :----------- | :---------- |
-| **include**  | Archivos de cabecera (`.hpp`). Declara la clase `LexerB3D` en `include/braille3d/lexer.hpp`, encargada de procesar el código fuente. |
-| **src**      | Contiene todas las expresiones regulares configuradas con la sintaxis de DeSiGNAR para reconocer palabras reservadas, identificadores, números, la unidad, cadenas de texto y comentarios, además de la lógica para filtrar los espacios en blanco (`WS`), mediante `lexer.cpp`. |
+| **include**  | Archivos de cabecera (`.hpp`). Declara la clase `LexerB3D` en `include/braille3d/lexer.hpp`, encargada de procesar el código fuente, y los errores con línea y columna en `include/braille3d/source_error.hpp`. |
+| **src**      | Contiene todas las expresiones regulares configuradas con la sintaxis de DeSiGNAR para reconocer palabras reservadas, identificadores, números, la unidad, cadenas de texto y comentarios, además de la lógica para filtrar los espacios en blanco (`WS`), mediante `lexer.cpp`. `source_error.cpp` convierte la posición de un error en línea y columna. |
 | **examples** | Programas de ejemplo y pruebas de funcionamiento del Analizador Léxico. |
 
 **Makefile:** Configura el proyecto en C++17 y compila el ejecutable del lexer. DeSiGNAR no se incluye en el repositorio: es un requisito del sistema.
